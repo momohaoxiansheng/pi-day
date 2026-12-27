@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pi Day 英语精读交互学习 — 点词查义 · 词组解析</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-soft: #f1f4f8;
+      --text: #1a202c;
+      --text-muted: #5b677a;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --primary-ring: rgba(37, 99, 235, 0.22);
+      --phrase: #d97706;
+      --phrase-soft: #fffbeb;
+      --phrase-border: #fcd34d;
+      --star: #eab308;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --passage-size: 1.22rem;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 3px;
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+
+    .tool-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .tool-btn:hover {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+    }
+
+    .tool-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #bfdbfe;
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 18px 40px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .container {
+        grid-template-columns: 1fr;
+        padding-bottom: 24px;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    /* Reading Area */
+    .reading-card {
+      padding: 24px 26px;
+    }
+
+    @media (max-width: 600px) {
+      .reading-card {
+        padding: 18px 16px;
+      }
+    }
+
+    .reading-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hint-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .font-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .font-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .font-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .paragraph-block {
+      margin-bottom: 22px;
+    }
+
+    .paragraph-block:last-of-type {
+      margin-bottom: 8px;
+    }
+
+    .passage-text {
+      font-family: Georgia, "Times New Roman", "Noto Serif", serif;
+      font-size: var(--passage-size);
+      line-height: 2.05;
+      color: #111827;
+      letter-spacing: 0.01em;
+    }
+
+    .word-token {
+      display: inline;
+      padding: 2px 3px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+      position: relative;
+      user-select: none;
+    }
+
+    .word-token:hover {
+      background: #e0ecff;
+      color: #1d4ed8;
+    }
+
+    .word-token.in-phrase {
+      border-bottom: 2px dashed rgba(217, 119, 6, 0.55);
+      padding-bottom: 1px;
+    }
+
+    .mode-word .word-token.in-phrase {
+      border-bottom: none;
+    }
+
+    .mode-phrase .word-token.in-phrase {
+      background: var(--phrase-soft);
+      border-bottom: 2px solid var(--phrase);
+      border-radius: 4px;
+    }
+
+    .mode-phrase .word-token.in-phrase:hover {
+      background: #fde68a;
+      color: #92400e;
+    }
+
+    .word-token.active-word {
+      background: var(--primary) !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 0 3px var(--primary-ring);
+      border-bottom-color: transparent !important;
+    }
+
+    .word-token.active-phrase {
+      background: #fef3c7 !important;
+      color: #92400e !important;
+      border-bottom: 2px solid #d97706 !important;
+    }
+
+    .word-token.active-word.active-phrase {
+      background: var(--primary) !important;
+      color: #ffffff !important;
+    }
+
+    .word-token.starred::after {
+      content: "";
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--star);
+    }
+
+    .orig-gloss {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      font-size: 0.78em;
+      color: var(--text-muted);
+      margin: 0 2px;
+    }
+
+    .translation-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border-left: 3px solid var(--primary);
+      font-size: 0.92rem;
+      color: #334155;
+      line-height: 1.7;
+      display: none;
+    }
+
+    .translation-box.visible {
+      display: block;
+    }
+
+    /* Quick Phrase Strip below passage */
+    .phrase-strip-section {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .section-heading h2 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .count-badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+    }
+
+    .phrase-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .phrase-chip {
+      border: 1px solid var(--phrase-border);
+      background: var(--phrase-soft);
+      color: #92400e;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .phrase-chip:hover {
+      background: #fde68a;
+    }
+
+    .phrase-chip.active {
+      background: var(--phrase);
+      color: #fff;
+      border-color: var(--phrase);
+    }
+
+    /* Inspector Panel */
+    .inspector-col {
+      position: sticky;
+      top: 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (max-width: 880px) {
+      .inspector-col {
+        position: static;
+      }
+    }
+
+    .inspector-card {
+      padding: 20px;
+    }
+
+    .inspector-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tab-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .detail-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .detail-word {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .detail-lemma {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .detail-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .icon-btn.starred {
+      background: #fef9c3;
+      border-color: #fde047;
+      color: #ca8a04;
+    }
+
+    .phonetic-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .ipa {
+      font-family: "Lucida Sans Unicode", "Arial Unicode MS", sans-serif;
+      font-size: 0.9rem;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 9px;
+      border-radius: 6px;
+    }
+
+    .pos-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #475569;
+      background: var(--surface-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .meaning-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+    }
+
+    .meaning-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .meaning-main {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .meaning-extra {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .related-phrase-card {
+      background: var(--phrase-soft);
+      border: 1px solid var(--phrase-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .related-phrase-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 10px rgba(217, 119, 6, 0.12);
+    }
+
+    .rp-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #b45309;
+      background: #fde68a;
+      padding: 1px 7px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+    }
+
+    .rp-text {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #78350f;
+      margin-bottom: 3px;
+    }
+
+    .rp-zh {
+      font-size: 0.88rem;
+      color: #92400e;
+    }
+
+    .rp-note {
+      font-size: 0.8rem;
+      color: #a16207;
+      margin-top: 5px;
+      line-height: 1.5;
+    }
+
+    /* Saved / All Phrases Lists */
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .list-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .list-item:hover {
+      border-color: #93c5fd;
+      background: #f8fbff;
+    }
+
+    .list-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 2px;
+    }
+
+    .list-item-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .list-item-zh {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    /* Progress Footer Card */
+    .stats-card {
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    .progress-bar-wrap {
+      flex: 1;
+      height: 7px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #10b981);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Floating Popover Box ("小格子") next to clicked word/phrase */
+    .word-popover {
+      position: fixed;
+      z-index: 50;
+      width: min(300px, calc(100vw - 24px));
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.08);
+      padding: 12px 14px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(4px) scale(0.98);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .word-popover.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    .word-popover::before {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #ffffff;
+      border-left: 1px solid #cbd5e1;
+      border-top: 1px solid #cbd5e1;
+      left: var(--arrow-left, 50%);
+      transform: translateX(-50%) rotate(45deg);
+    }
+
+    .word-popover.place-bottom::before {
+      top: -6px;
+    }
+
+    .word-popover.place-top::before {
+      bottom: -6px;
+      transform: translateX(-50%) rotate(225deg);
+    }
+
+    .pop-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .pop-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .pop-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .pop-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .pop-icon-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pop-icon-btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .pop-icon-btn.starred {
+      background: #fef9c3;
+      border-color: #fde047;
+      color: #ca8a04;
+    }
+
+    .pop-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .pop-meaning {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .pop-extra {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .pop-phrase {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--phrase-soft);
+      border: 1px solid var(--phrase-border);
+      cursor: pointer;
+    }
+
+    .pop-phrase:hover {
+      background: #fef3c7;
+    }
+
+    .pop-phrase-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #78350f;
+    }
+
+    .pop-phrase-zh {
+      font-size: 0.8rem;
+      color: #92400e;
+      margin-top: 2px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">π</span>
+        <div>
+          <div class="brand-title">Pi Day 互动精读</div>
+          <div class="brand-sub">点击任意单词或词组查看释义与发音</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="segmented" role="group" aria-label="交互模式">
+          <button class="seg-btn active" data-mode="both" id="modeBothBtn">词 + 词组</button>
+          <button class="seg-btn" data-mode="word" id="modeWordBtn">逐词模式</button>
+          <button class="seg-btn" data-mode="phrase" id="modePhraseBtn">词组模式</button>
+        </div>
+
+        <button class="tool-btn" id="toggleTransBtn" type="button">译文：关</button>
+        <button class="tool-btn" id="readAllBtn" type="button">🔊 朗读全文</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Left: Interactive Reading Passage -->
+    <section class="card reading-card" id="readingCard">
+      <div class="reading-meta">
+        <div class="hint-pill" id="modeHint">
+          💡 点击任意单词查词义；带虚线下划线的词属于重点词组
+        </div>
+        <div class="font-controls" aria-label="字体大小">
+          <button class="font-btn" data-size="1.05rem" title="小号字体" type="button">小</button>
+          <button class="font-btn active" data-size="1.22rem" title="中号字体" type="button">中</button>
+          <button class="font-btn" data-size="1.4rem" title="大号字体" type="button">大</button>
+        </div>
+      </div>
+
+      <div id="passageContainer"></div>
+
+      <div class="phrase-strip-section">
+        <div class="section-heading">
+          <h2>📌 重点词组速览 <span class="count-badge" id="phraseCountBadge">0</span></h2>
+          <span style="font-size: 0.78rem; color: var(--text-muted);">点击词组可在文中高亮定位</span>
+        </div>
+        <div class="phrase-chips" id="phraseChips"></div>
+      </div>
+    </section>
+
+    <!-- Right: Detail Inspector -->
+    <aside class="inspector-col">
+      <div class="card inspector-card">
+        <div class="inspector-tabs">
+          <button class="tab-btn active" data-tab="detail" id="tabDetailBtn" type="button">当前解析</button>
+          <button class="tab-btn" data-tab="phrases" id="tabPhrasesBtn" type="button">全部词组</button>
+          <button class="tab-btn" data-tab="starred" id="tabStarredBtn" type="button">生词本 <span class="count-badge" id="starCountBadge">0</span></button>
+        </div>
+
+        <div id="tabDetailPanel"></div>
+        <div id="tabPhrasesPanel" style="display: none;"></div>
+        <div id="tabStarredPanel" style="display: none;"></div>
+      </div>
+
+      <div class="card stats-card">
+        <span id="progressText">已查词 0 / 0</span>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="progressBarFill"></div>
+        </div>
+        <button class="tool-btn" id="resetProgressBtn" type="button" style="padding: 4px 9px; font-size: 0.76rem;">重置</button>
+      </div>
+    </aside>
+  </main>
+
+  <div class="word-popover place-bottom" id="wordPopover" role="dialog" aria-label="词义悬浮卡片"></div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================
+    // 1. Word Dictionary (Every single word in the passage)
+    // =========================================================
+    const WORD_DICT = {
+      "people": { ipa: "/ˈpiːpl/", pos: "n.", zh: "人们", extra: "复数名词，指一般人或民众。" },
+      "also": { ipa: "/ˈɔːlsəʊ/", pos: "adv.", zh: "也；同样", extra: "常放在实义动词前、be动词或情态动词后。" },
+      "love": { ipa: "/lʌv/", pos: "v.", zh: "热爱；非常喜欢", extra: "常见搭配：love doing sth. / love to do sth." },
+      "trying": { lemma: "try", ipa: "/ˈtraɪɪŋ/", pos: "v. (动名词)", zh: "尝试；努力", extra: "try to do sth. 表示“努力/尽力做某事”；此处作 love 的宾语。" },
+      "to": { ipa: "/tuː; tə/", pos: "prep. / 不定式符号", zh: "（动词不定式标志）；向，到", extra: "在 try to memorize / to see 中为不定式符号；在 out to 中作介词，表示“延伸至、达到”。" },
+      "memorize": { ipa: "/ˈmeməraɪz/", pos: "v.", zh: "记住；熟记；背诵", extra: "近义词：remember, recite。名词形式：memory（记忆）。" },
+      "the": { ipa: "/ðə; ðiː/", pos: "art.", zh: "这，那（定冠词）", extra: "用于特指前面提到过或双方都知道的事物，或用于最高级（the most）前。" },
+      "digits": { lemma: "digit", ipa: "/ˈdɪdʒɪts/", pos: "n. (复数)", zh: "数字；数位（0-9的阿拉伯数字）", extra: "原文已注（数字）。常用于表示圆周率或电话号码中的每一位数字。" },
+      "of": { ipa: "/ɒv; əv/", pos: "prep.", zh: "……的；属于", extra: "表示所属关系，如 digits of pi（π的数字）、Lyu Chao of China（中国的吕超）。" },
+      "pi": { ipa: "/paɪ/", pos: "n.", zh: "圆周率 π（约等于 3.14159...）", extra: "与 pie（派、馅饼）同音，因此圆周率日人们常吃派庆祝。" },
+      "and": { ipa: "/ænd; ənd/", pos: "conj.", zh: "和；并且", extra: "并列连词，连接并列的词、短语或分句。" },
+      "competing": { lemma: "compete", ipa: "/kəmˈpiːtɪŋ/", pos: "v. (动名词)", zh: "竞争；比赛", extra: "与 trying 并列作 love 的宾语。常见搭配：compete against/with sb.。" },
+      "against": { ipa: "/əˈɡenst/", pos: "prep.", zh: "与……对抗；反对；靠着", extra: "在 compete against others 中表示“与他人竞争/比赛”。" },
+      "others": { ipa: "/ˈʌðəz/", pos: "pron.", zh: "其他人；别人", extra: "相当于 other people。" },
+      "see": { ipa: "/siː/", pos: "v.", zh: "看看；弄清楚；看见", extra: "在 to see who... / to see how many... 中意为“看看……，弄清楚……”。" },
+      "who": { ipa: "/huː/", pos: "pron.", zh: "谁（引导宾语从句或定语从句）", extra: "第一处引导宾语从句（看看谁能记住最多）；第二处引导非限制性定语从句，指代 Lyu Chao。" },
+      "can": { ipa: "/kæn; kən/", pos: "modal v.", zh: "能够；可以", extra: "情态动词，后接动词原形。" },
+      "remember": { ipa: "/rɪˈmembə(r)/", pos: "v.", zh: "记得；记住", extra: "强调“记在脑海里”，与 memorize（刻意背诵记住）相呼应。" },
+      "most": { ipa: "/məʊst/", pos: "pron. / adj.", zh: "最多（much/many 的最高级）", extra: "the most 在文中分别表示“最多（的数字）”和“最多的（数位）”。" },
+      "many": { ipa: "/ˈmeni/", pos: "adj.", zh: "许多的", extra: "修饰可数名词复数，如 many teachers, how many numbers。" },
+      "teachers": { lemma: "teacher", ipa: "/ˈtiːtʃəz/", pos: "n. (复数)", zh: "老师；教师", extra: "可数名词复数形式。" },
+      "hold": { ipa: "/həʊld/", pos: "v.", zh: "举办；举行；保持（纪录）", extra: "过去式/过去分词均为 held。文中既表“举办比赛/派对”，也表“保持世界纪录”。" },
+      "class": { ipa: "/klɑːs/", pos: "n.", zh: "班级；课堂", extra: "此处作定语修饰 contests，意为“班级比赛”。" },
+      "contests": { lemma: "contest", ipa: "/ˈkɒntests/", pos: "n. (复数)", zh: "比赛；竞赛", extra: "近义词：competition。" },
+      "how": { ipa: "/haʊ/", pos: "adv.", zh: "多么；多少（与 many 连用）", extra: "how many 询问可数名词的数量。" },
+      "numbers": { lemma: "number", ipa: "/ˈnʌmbəz/", pos: "n. (复数)", zh: "数字；数量", extra: "文中指圆周率上的一个个数字。" },
+      "their": { ipa: "/ðeə(r)/", pos: "pron.", zh: "他们的", extra: "形容词性物主代词，指代 many teachers。" },
+      "students": { lemma: "student", ipa: "/ˈstjuːdnts/", pos: "n. (复数)", zh: "学生", extra: "可数名词复数形式。" },
+      "guinness": { ipa: "/ˈɡɪnɪs/", pos: "n. (专有)", zh: "吉尼斯", extra: "The Guinness World Record 指“吉尼斯世界纪录”。" },
+      "world": { ipa: "/wɜːld/", pos: "n.", zh: "世界", extra: "与 Record 构成 World Record（世界纪录）。" },
+      "record": { ipa: "/ˈrekɔːd/", pos: "n.", zh: "纪录；记载", extra: "作名词读 /ˈrekɔːd/，作动词（记录）读 /rɪˈkɔːd/。hold a record 意为“保持纪录”。" },
+      "for": { ipa: "/fɔː(r); fə(r)/", pos: "prep.", zh: "关于；为了；给", extra: "文中分别表示“背诵……的世界纪录”、“为爱因斯坦办派对”、“圆周率日的可能性”。" },
+      "reciting": { lemma: "recite", ipa: "/rɪˈsaɪtɪŋ/", pos: "v. (动名词)", zh: "背诵；朗诵", extra: "原文已注（背诵）。位于介词 for 后，用动名词形式。" },
+      "was": { lemma: "be", ipa: "/wɒz; wəz/", pos: "v. (过去式)", zh: "是；被（构成被动语态）", extra: "在 was once held by 中构成一般过去时的被动语态；在 There was 中表示“曾经有”。" },
+      "once": { ipa: "/wʌns/", pos: "adv.", zh: "曾经；一度；一次", extra: "此处意为“曾经”，修饰被动语态 was held。" },
+      "held": { lemma: "hold", ipa: "/held/", pos: "v. (过去式/过去分词)", zh: "保持（纪录）；举办", extra: "第一处为过去分词（was held by 由……保持）；第二处为过去式（held a birthday party 举办了生日派对）。" },
+      "by": { ipa: "/baɪ/", pos: "prep.", zh: "由……；通过……方式", extra: "第一处引出被动语态的执行者（由吕超保持）；第二处 by + doing 表示“通过做某事”。" },
+      "lyu": { ipa: "/ljuː/", pos: "n. (姓氏)", zh: "吕（中国姓氏拼音）", extra: "Lyu Chao 即中国记忆大师吕超，2005年创下背诵圆周率吉尼斯世界纪录。" },
+      "chao": { ipa: "/tʃaʊ/", pos: "n. (人名)", zh: "超（人名）", extra: "Lyu Chao 吕超。" },
+      "china": { ipa: "/ˈtʃaɪnə/", pos: "n. (专有)", zh: "中国", extra: "Lyu Chao of China 意为“中国的吕超”。" },
+      "successfully": { ipa: "/səkˈsesfəli/", pos: "adv.", zh: "成功地", extra: "副词，修饰动词 recited。动词：succeed，名词：success，形容词：successful。" },
+      "recited": { lemma: "recite", ipa: "/rɪˈsaɪtɪd/", pos: "v. (过去式)", zh: "背诵了", extra: "recite 的一般过去式。" },
+      "out": { ipa: "/aʊt/", pos: "adv.", zh: "向外；一直到（用于 out to）", extra: "out to... 表示“延伸到、一直背诵到某一位”。" },
+      "nearly": { ipa: "/ˈnɪəli/", pos: "adv.", zh: "几乎；将近", extra: "近义词：almost。" },
+      "67,890": { ipa: "sixty-seven thousand eight hundred and ninety", pos: "num.", zh: "67,890（六万七千八百九十）", extra: "英文数字每三位用逗号分隔。" },
+      "decimal": { ipa: "/ˈdesɪml/", pos: "adj. / n.", zh: "小数的；十进制的", extra: "decimal places 意为“小数位”。" },
+      "places": { lemma: "place", ipa: "/ˈpleɪsɪz/", pos: "n. (复数)", zh: "数位；位置；地方", extra: "在数学语境中 decimal places 指“小数点后的位数”。" },
+      "above": { ipa: "/əˈbʌv/", pos: "prep.", zh: "在……之上；超过", extra: "与 all 构成固定短语 Above all（最重要的是）。" },
+      "all": { ipa: "/ɔːl/", pos: "pron.", zh: "全部；一切", extra: "Above all 意为“最重要的是；首先”。" },
+      "day": { ipa: "/deɪ/", pos: "n.", zh: "日；天；节日", extra: "Pi Day 指“圆周率日”（3月14日）。" },
+      "is": { lemma: "be", ipa: "/ɪz/", pos: "v.", zh: "是；在于", extra: "be about... 表示“关于……；核心在于……”。" },
+      "about": { ipa: "/əˈbaʊt/", pos: "prep.", zh: "关于；在于", extra: "后接动名词 having fun，表示“圆周率日的核心就是玩得开心”。" },
+      "having": { lemma: "have", ipa: "/ˈhævɪŋ/", pos: "v. (动名词)", zh: "拥有；享受（乐趣）", extra: "have fun 意为“玩得开心”。因在介词 about 后，用动名词形式。" },
+      "fun": { ipa: "/fʌn/", pos: "n. / adj.", zh: "乐趣（n.）；有趣的（adj.）", extra: "第一处 having fun 为不可数名词“乐趣”；第二处 fun games 为形容词“有趣的”。" },
+      "with": { ipa: "/wɪð/", pos: "prep.", zh: "用；和……一起；带有", extra: "第一处 have fun with 表示“拿……找乐子”；第二处表示“通过有趣的游戏和活动”。" },
+      "number": { ipa: "/ˈnʌmbə(r)/", pos: "n.", zh: "数字", extra: "文中特指圆周率 π 这个数字。" },
+      "celebrate": { ipa: "/ˈselɪbreɪt/", pos: "v.", zh: "庆祝", extra: "名词形式：celebration（庆祝活动）。" },
+      "eating": { lemma: "eat", ipa: "/ˈiːtɪŋ/", pos: "v. (动名词)", zh: "吃", extra: "位于介词 by 后，表示方式。" },
+      "or": { ipa: "/ɔː(r)/", pos: "conj.", zh: "或者；还是", extra: "连接两个选择性并列成分 eating 和 throwing。" },
+      "throwing": { lemma: "throw", ipa: "/ˈθrəʊɪŋ/", pos: "v. (动名词)", zh: "扔；抛", extra: "与 eating 并列作介词 by 的宾语。" },
+      "pie": { ipa: "/paɪ/", pos: "n.", zh: "派；馅饼", extra: "与 pi（圆周率）发音完全相同，是圆周率日经典的英文双关（pun）。" },
+      "pi-related": { ipa: "/ˌpaɪ rɪˈleɪtɪd/", pos: "adj. (复合词)", zh: "与圆周率 π 相关的", extra: "构词法：名词 + -related，表示“与……相关的”，如 work-related（与工作相关的）。" },
+      "games": { lemma: "game", ipa: "/ɡeɪmz/", pos: "n. (复数)", zh: "游戏；比赛", extra: "可数名词复数形式。" },
+      "activities": { lemma: "activity", ipa: "/ækˈtɪvətiz/", pos: "n. (复数)", zh: "活动", extra: "单数 activity 变复数时，把 y 改为 i 加 es。" },
+      "in": { ipa: "/ɪn/", pos: "prep.", zh: "在（某年/某月）", extra: "年份前用介词 in，如 In 2016。" },
+      "2016": { ipa: "twenty sixteen", pos: "num.", zh: "2016年", extra: "表示年份。" },
+      "princeton": { ipa: "/ˈprɪnstən/", pos: "n. (地名)", zh: "普林斯顿（美国新泽西州城市）", extra: "普林斯顿大学所在地，爱因斯坦晚年曾在此生活和工作。" },
+      "new": { ipa: "/njuː/", pos: "adj. (地名)", zh: "新（New Jersey 新泽西州）", extra: "与 Jersey 构成美国州名 New Jersey。" },
+      "jersey": { ipa: "/ˈdʒɜːzi/", pos: "n. (地名)", zh: "泽西（New Jersey 新泽西州）", extra: "美国东北部的一个州。" },
+      "a": { ipa: "/ə; eɪ/", pos: "art.", zh: "一个（不定冠词）", extra: "用于以辅音音素开头的可数名词单数前。" },
+      "birthday": { ipa: "/ˈbɜːθdeɪ/", pos: "n.", zh: "生日", extra: "birthday party 意为“生日派对”。" },
+      "party": { ipa: "/ˈpɑːti/", pos: "n.", zh: "派对；聚会", extra: "hold a birthday party 举办生日派对。" },
+      "albert": { ipa: "/ˈælbət/", pos: "n. (人名)", zh: "阿尔伯特", extra: "Albert Einstein 阿尔伯特·爱因斯坦。" },
+      "einstein": { ipa: "/ˈaɪnstaɪn/", pos: "n. (姓氏)", zh: "爱因斯坦", extra: "著名物理学家，出生于1879年3月14日（正好是圆周率日）。" },
+      "whose": { ipa: "/huːz/", pos: "pron.", zh: "……的（关系代词）", extra: "引导定语从句，修饰 Albert Einstein，在从句中作定语修饰 birthday。" },
+      "falls": { lemma: "fall", ipa: "/fɔːlz/", pos: "v. (第三人称单数)", zh: "恰逢（某日）；落在", extra: "fall on + 日期，表示节日、生日等“正好在某一天”。" },
+      "on": { ipa: "/ɒn/", pos: "prep.", zh: "在（具体某一天）", extra: "具体日期前用介词 on，如 on March 14。" },
+      "march": { ipa: "/mɑːtʃ/", pos: "n.", zh: "三月", extra: "March 14 即 3月14日（3.14）。" },
+      "14": { ipa: "fourteenth / fourteen", pos: "num.", zh: "14日", extra: "日期中常读作 the fourteenth 或 fourteen。" },
+      "there": { ipa: "/ðeə(r)/", pos: "pron. / adv.", zh: "（用于 There be 句型）有", extra: "There was... 表示过去“存在、有”。" },
+      "walk": { ipa: "/wɔːk/", pos: "v. / n.", zh: "步行；散步", extra: "在“Walk a Pi Event”中构成活动名称。" },
+      "event": { ipa: "/ɪˈvent/", pos: "n.", zh: "活动；大事；赛事", extra: "此处指专门组织的纪念活动。" },
+      "where": { ipa: "/weə(r)/", pos: "adv. (关系副词)", zh: "在那里（引导定语从句）", extra: "修饰抽象地点/活动 Event，相当于 in which。" },
+      "walked": { lemma: "walk", ipa: "/wɔːkt/", pos: "v. (过去式)", zh: "步行了；走了", extra: "walk 的一般过去式。" },
+      "3.14": { ipa: "three point one four", pos: "num.", zh: "3.14（圆周率近似值）", extra: "小数点英文读作 point。" },
+      "miles": { lemma: "mile", ipa: "/maɪlz/", pos: "n. (复数)", zh: "英里", extra: "1 英里 ≈ 1.609 公里，3.14 英里约合 5.05 公里。" },
+      "together": { ipa: "/təˈɡeðə(r)/", pos: "adv.", zh: "一起；共同", extra: "修饰动词 walked。" },
+      "just": { ipa: "/dʒʌst/", pos: "adv.", zh: "正如；恰好；仅仅", extra: "Just like 意为“就像……一样”。" },
+      "like": { ipa: "/laɪk/", pos: "prep.", zh: "像；如同", extra: "介词，后接名词短语 the number itself。" },
+      "itself": { ipa: "/ɪtˈself/", pos: "pron.", zh: "它自己；本身", extra: "反身代词作 the number 的同位语，起强调作用。" },
+      "possibilities": { lemma: "possibility", ipa: "/ˌpɒsəˈbɪlətiz/", pos: "n. (复数)", zh: "可能性", extra: "单数 possibility，形容词 possible（可能的）。" },
+      "are": { lemma: "be", ipa: "/ɑː(r)/", pos: "v.", zh: "是", extra: "主语 possibilities 为复数，故用 are。" },
+      "truly": { ipa: "/ˈtruːli/", pos: "adv.", zh: "真正地；确实", extra: "副词，修饰形容词 endless。注意拼写：true 去 e 加 ly。" },
+      "endless": { ipa: "/ˈendləs/", pos: "adj.", zh: "无尽的；无穷无尽的", extra: "构词法：end（结束）+ -less（无……的）→ endless（无止境的），呼应 π 是无限不循环小数。" }
+    };
+
+    // =========================================================
+    // 2. Key Phrases (Mapped by exact token indices)
+    // =========================================================
+    const PHRASES = [
+      {
+        id: "p1",
+        text: "love trying to memorize",
+        zh: "喜欢尝试背诵 / 热爱尽力记住",
+        note: "结构：love doing sth.（喜欢做某事）+ try to do sth.（尽力/尝试做某事）。"
+      },
+      {
+        id: "p2",
+        text: "the digits of pi",
+        zh: "圆周率 π 的各位数字",
+        note: "of 构成名词所有格结构，digit 特指 0–9 的单个阿拉伯数位。"
+      },
+      {
+        id: "p3",
+        text: "competing against others",
+        zh: "与他人竞争 / 和别人比赛",
+        note: "固定搭配：compete against sb.（与某人竞争/较量），此处动名词与 trying 并列作 love 的宾语。"
+      },
+      {
+        id: "p4",
+        text: "to see who can remember the most",
+        zh: "看看谁能记住最多",
+        note: "动词不定式 to see 作目的状语，后接 who 引导的宾语从句。"
+      },
+      {
+        id: "p5",
+        text: "hold class contests",
+        zh: "举办班级比赛",
+        note: "固定搭配：hold a contest / competition（举办比赛）。"
+      },
+      {
+        id: "p6",
+        text: "The Guinness World Record",
+        zh: "吉尼斯世界纪录",
+        note: "专有名词，首字母均大写。"
+      },
+      {
+        id: "p7",
+        text: "was once held by",
+        zh: "曾经由……保持",
+        note: "一般过去时的被动语态（be held by sb.），once 表示“曾经、一度”。"
+      },
+      {
+        id: "p8",
+        text: "out to nearly 67,890 decimal places",
+        zh: "精确到近 67,890 位小数",
+        note: "out to 表示“一直延伸/达到”；decimal places 意为“小数位”。"
+      },
+      {
+        id: "p9",
+        text: "Above all",
+        zh: "最重要的是；首先",
+        note: "常用于句首作插入语，用于引出最核心的观点。"
+      },
+      {
+        id: "p10",
+        text: "Pi Day",
+        zh: "圆周率日（3月14日）",
+        note: "因圆周率近似值 3.14 对应 3月14日而设立的趣味纪念日。"
+      },
+      {
+        id: "p11",
+        text: "is about having fun with",
+        zh: "核心在于从……中获得乐趣",
+        note: "be about doing sth. 表示“关键/核心在于做某事”；have fun with sth. 表示“拿……找乐子、玩得开心”。"
+      },
+      {
+        id: "p12",
+        text: "by eating or throwing pie",
+        zh: "通过吃派或扔派的方式",
+        note: "介词 by + 动名词（doing）表示方式或手段；pie 与 pi 同音双关。"
+      },
+      {
+        id: "p13",
+        text: "pi-related games and activities",
+        zh: "与圆周率 π 相关的游戏和活动",
+        note: "“名词 + -related”构成复合形容词，意为“与……相关的”。"
+      },
+      {
+        id: "p14",
+        text: "held a birthday party for",
+        zh: "为……举办了一场生日派对",
+        note: "固定搭配：hold a party for sb.（为某人举办派对）。"
+      },
+      {
+        id: "p15",
+        text: "falls on March 14",
+        zh: "恰逢 3 月 14 日",
+        note: "固定搭配：fall on + 具体日期/星期，表示节日、生日等“正好落在某一天”。"
+      },
+      {
+        id: "p16",
+        text: "Walk a Pi Event",
+        zh: "“走一个圆周率”活动",
+        note: "圆周率日特色活动，参与者一起步行 3.14 英里。"
+      },
+      {
+        id: "p17",
+        text: "Just like the number itself",
+        zh: "就像这个数字本身一样",
+        note: "Just like（正如/就像……一样）；itself 作 the number 的同位语表示强调。"
+      },
+      {
+        id: "p18",
+        text: "are truly endless",
+        zh: "真的是无穷无尽的",
+        note: "truly（真正地）修饰形容词 endless（无尽的），巧妙呼应 π 是无限小数。"
+      }
+    ];
+
+    // =========================================================
+    // 3. Passage Paragraphs (Exact text from user photo)
+    // =========================================================
+    const PARAGRAPHS = [
+      {
+        text: "People also love trying to memorize the digits (数字) of pi and competing against others to see who can remember the most. Many teachers hold class contests to see how many numbers their students can memorize. The Guinness World Record for reciting (背诵) the most digits of pi was once held by Lyu Chao of China, who successfully recited pi out to nearly 67,890 decimal places.",
+        zh: "人们还喜欢尝试背诵圆周率 π 的数字，并与他人竞争，看看谁能记住最多。许多老师会举办班级比赛，看看学生们能背下多少个数字。背诵圆周率位数最多的吉尼斯世界纪录曾由中国的吕超保持，他成功将圆周率背诵到了小数点后近 67,890 位。"
+      },
+      {
+        text: "Above all, Pi Day is about having fun with the number. People celebrate Pi Day by eating or throwing pie and with fun pi-related games and activities. In 2016, Princeton, New Jersey, held a birthday party for Albert Einstein whose birthday also falls on March 14. There was also a “Walk a Pi Event” where people walked 3.14 miles together. Just like the number itself, the possibilities for Pi Day are truly endless.",
+        zh: "最重要的是，圆周率日的核心就是围绕这个数字玩得开心。人们通过吃派或扔派，以及参与有趣的圆周率主题游戏和活动来庆祝圆周率日。2016年，新泽西州的普林斯顿为阿尔伯特·爱因斯坦举办了一场生日派对，因为他的生日也恰逢3月14日。此外还有一场“走一个圆周率”活动，大家一起步行3.14英里。就像这个数字本身一样，圆周率日的可能性真的是无穷无尽的。"
+      }
+    ];
+
+    // =========================================================
+    // 4. Tokenization & Phrase Matching
+    // =========================================================
+    const tokens = [];
+    const parsedParagraphs = [];
+
+    function normalizeKey(raw) {
+      return raw.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9]+$/gi, "");
+    }
+
+    PARAGRAPHS.forEach((p, pIdx) => {
+      const regex = /(\([^)]+\)|[A-Za-z0-9]+(?:[-,.'’][A-Za-z0-9]+)*|[^A-Za-z0-9]+)/g;
+      const parts = p.text.match(regex) || [];
+      const pItems = [];
+
+      parts.forEach((part) => {
+        if (/^\([^)]+\)$/.test(part)) {
+          pItems.push({ type: "gloss", text: part });
+        } else if (/^[A-Za-z0-9]/.test(part)) {
+          const key = normalizeKey(part);
+          const tokenObj = {
+            id: tokens.length,
+            pIdx,
+            raw: part,
+            key,
+            phraseIds: []
+          };
+          tokens.push(tokenObj);
+          pItems.push({ type: "word", token: tokenObj });
+        } else {
+          pItems.push({ type: "punct", text: part });
+        }
+      });
+
+      parsedParagraphs.push({ items: pItems, zh: p.zh });
+    });
+
+    const phraseSpans = {};
+    PHRASES.forEach((ph) => {
+      const phWords = ph.text.match(/[A-Za-z0-9]+(?:[-,.'’][A-Za-z0-9]+)*/g).map(normalizeKey);
+      phraseSpans[ph.id] = [];
+
+      for (let i = 0; i <= tokens.length - phWords.length; i++) {
+        let match = true;
+        for (let j = 0; j < phWords.length; j++) {
+          if (tokens[i + j].key !== phWords[j]) {
+            match = false;
+            break;
+          }
+        }
+        if (match) {
+          const span = [];
+          for (let j = 0; j < phWords.length; j++) {
+            span.push(tokens[i + j].id);
+            if (!tokens[i + j].phraseIds.includes(ph.id)) {
+              tokens[i + j].phraseIds.push(ph.id);
+            }
+          }
+          phraseSpans[ph.id].push(span);
+        }
+      }
+    });
+
+    // =========================================================
+    // 5. App State
+    // =========================================================
+    const state = {
+      mode: "both",
+      activeTab: "detail",
+      selectedTokenId: 2,
+      selectedPhraseId: null,
+      showTranslation: false,
+      visitedKeys: new Set(),
+      starredKeys: new Set(),
+      isReadingAll: false,
+      popoverOpen: false,
+      popoverAnchorTokenId: null
+    };
+
+    try {
+      const savedStars = JSON.parse(localStorage.getItem("pi_day_starred") || "[]");
+      if (Array.isArray(savedStars)) {
+        savedStars.forEach((k) => state.starredKeys.add(k));
+      }
+    } catch (e) {}
+
+    function saveStars() {
+      try {
+        localStorage.setItem("pi_day_starred", JSON.stringify(Array.from(state.starredKeys)));
+      } catch (e) {}
+    }
+
+    const uniqueWordKeys = Array.from(new Set(tokens.map((t) => t.key)));
+
+    // =========================================================
+    // 6. Speech Helper
+    // =========================================================
+    function speakText(text, onEnd) {
+      if (!("speechSynthesis" in window)) {
+        showToast("当前浏览器不支持语音朗读");
+        if (onEnd) onEnd();
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "en-US";
+      utter.rate = 0.92;
+      utter.onend = () => {
+        if (onEnd) onEnd();
+      };
+      utter.onerror = () => {
+        if (onEnd) onEnd();
+      };
+      window.speechSynthesis.speak(utter);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 1900);
+    }
+
+    // =========================================================
+    // 7. Rendering Functions
+    // =========================================================
+    function renderPassage() {
+      const container = document.getElementById("passageContainer");
+      const readingCard = document.getElementById("readingCard");
+      readingCard.classList.remove("mode-both", "mode-word", "mode-phrase");
+      readingCard.classList.add("mode-" + state.mode);
+
+      const activePhraseTokens = new Set();
+      if (state.selectedPhraseId && phraseSpans[state.selectedPhraseId]) {
+        phraseSpans[state.selectedPhraseId].forEach((span) => {
+          span.forEach((tid) => activePhraseTokens.add(tid));
+        });
+      }
+
+      container.innerHTML = "";
+      parsedParagraphs.forEach((p, idx) => {
+        const block = document.createElement("div");
+        block.className = "paragraph-block";
+
+        const pEl = document.createElement("p");
+        pEl.className = "passage-text";
+
+        p.items.forEach((item) => {
+          if (item.type === "gloss") {
+            const g = document.createElement("span");
+            g.className = "orig-gloss";
+            g.textContent = item.text;
+            pEl.appendChild(g);
+          } else if (item.type === "punct") {
+            pEl.appendChild(document.createTextNode(item.text));
+          } else if (item.type === "word") {
+            const t = item.token;
+            const span = document.createElement("span");
+            span.className = "word-token";
+            span.dataset.tokenId = String(t.id);
+            span.textContent = t.raw;
+
+            if (t.phraseIds.length > 0) {
+              span.classList.add("in-phrase");
+            }
+            if (state.selectedTokenId === t.id) {
+              span.classList.add("active-word");
+            }
+            if (activePhraseTokens.has(t.id)) {
+              span.classList.add("active-phrase");
+            }
+            if (state.starredKeys.has(t.key)) {
+              span.classList.add("starred");
+            }
+
+            span.addEventListener("click", () => handleTokenClick(t.id));
+            pEl.appendChild(span);
+          }
+        });
+
+        block.appendChild(pEl);
+
+        const trans = document.createElement("div");
+        trans.className = "translation-box" + (state.showTranslation ? " visible" : "");
+        trans.textContent = p.zh;
+        block.appendChild(trans);
+
+        container.appendChild(block);
+      });
+    }
+
+    function renderPhraseChips() {
+      const wrap = document.getElementById("phraseChips");
+      document.getElementById("phraseCountBadge").textContent = String(PHRASES.length);
+      wrap.innerHTML = "";
+
+      PHRASES.forEach((ph) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "phrase-chip" + (state.selectedPhraseId === ph.id ? " active" : "");
+        btn.textContent = ph.text;
+        btn.addEventListener("click", () => selectPhrase(ph.id, true));
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderDetailPanel() {
+      const panel = document.getElementById("tabDetailPanel");
+      panel.innerHTML = "";
+
+      if (state.selectedPhraseId && state.selectedTokenId === null) {
+        const ph = PHRASES.find((p) => p.id === state.selectedPhraseId);
+        if (ph) {
+          const isStarred = state.starredKeys.has("phrase:" + ph.id);
+          panel.innerHTML = `
+            <div class="detail-header">
+              <div>
+                <span class="rp-tag">重点词组 / 搭配</span>
+                <div class="detail-word" style="font-size: 1.3rem;">${ph.text}</div>
+              </div>
+              <div class="detail-actions">
+                <button class="icon-btn" id="speakCurrentBtn" title="朗读词组" type="button">🔊</button>
+                <button class="icon-btn ${isStarred ? "starred" : ""}" id="starCurrentBtn" title="加入生词本" type="button">${isStarred ? "★" : "☆"}</button>
+              </div>
+            </div>
+            <div class="meaning-box">
+              <div class="meaning-label">词组释义</div>
+              <div class="meaning-main">${ph.zh}</div>
+              <div class="meaning-extra">${ph.note}</div>
+            </div>
+            <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 8px;">
+              💡 提示：点击左侧文章中的任意单个单词，也可以查看该词的逐词音标与释义。
+            </div>
+          `;
+          document.getElementById("speakCurrentBtn").addEventListener("click", () => speakText(ph.text));
+          document.getElementById("starCurrentBtn").addEventListener("click", () => toggleStar("phrase:" + ph.id, ph.text));
+          return;
+        }
+      }
+
+      const token = tokens[state.selectedTokenId];
+      if (!token) {
+        panel.innerHTML = `<div class="empty-state">点击左侧文章中的任意单词或词组，这里会立即显示音标、词性和中文意思。</div>`;
+        return;
+      }
+
+      const entry = WORD_DICT[token.key] || {
+        ipa: "",
+        pos: "word",
+        zh: "（暂无释义）",
+        extra: ""
+      };
+      const isStarred = state.starredKeys.has(token.key);
+
+      const headerHtml = `
+        <div class="detail-header">
+          <div>
+            <div class="detail-word">${token.raw}</div>
+            ${entry.lemma ? `<div class="detail-lemma">原型：<strong>${entry.lemma}</strong></div>` : ""}
+          </div>
+          <div class="detail-actions">
+            <button class="icon-btn" id="speakCurrentBtn" title="朗读单词" type="button">🔊</button>
+            <button class="icon-btn ${isStarred ? "starred" : ""}" id="starCurrentBtn" title="加入生词本" type="button">${isStarred ? "★" : "☆"}</button>
+          </div>
+        </div>
+        <div class="phonetic-row">
+          ${entry.ipa ? `<span class="ipa">${entry.ipa}</span>` : ""}
+          <span class="pos-tag">${entry.pos}</span>
+        </div>
+        <div class="meaning-box">
+          <div class="meaning-label">单词释义</div>
+          <div class="meaning-main">${entry.zh}</div>
+          ${entry.extra ? `<div class="meaning-extra">${entry.extra}</div>` : ""}
+        </div>
+      `;
+
+      panel.innerHTML = headerHtml;
+
+      document.getElementById("speakCurrentBtn").addEventListener("click", () => speakText(token.raw));
+      document.getElementById("starCurrentBtn").addEventListener("click", () => toggleStar(token.key, token.raw));
+
+      if (token.phraseIds.length > 0) {
+        token.phraseIds.forEach((pid) => {
+          const ph = PHRASES.find((p) => p.id === pid);
+          if (!ph) return;
+          const card = document.createElement("div");
+          card.className = "related-phrase-card";
+          card.innerHTML = `
+            <span class="rp-tag">所属词组 · 点击高亮整组</span>
+            <div class="rp-text">${ph.text}</div>
+            <div class="rp-zh">${ph.zh}</div>
+            <div class="rp-note">${ph.note}</div>
+          `;
+          card.addEventListener("click", () => selectPhrase(ph.id, true));
+          panel.appendChild(card);
+        });
+      }
+    }
+
+    function renderAllPhrasesTab() {
+      const panel = document.getElementById("tabPhrasesPanel");
+      const list = document.createElement("div");
+      list.className = "list-stack";
+
+      PHRASES.forEach((ph) => {
+        const item = document.createElement("div");
+        item.className = "list-item";
+        item.innerHTML = `
+          <div class="list-item-top">
+            <span class="list-item-title">${ph.text}</span>
+            <span class="rp-tag" style="margin:0;">定位</span>
+          </div>
+          <div class="list-item-zh">${ph.zh}</div>
+        `;
+        item.addEventListener("click", () => {
+          switchTab("detail");
+          selectPhrase(ph.id, true);
+        });
+        list.appendChild(item);
+      });
+
+      panel.innerHTML = "";
+      panel.appendChild(list);
+    }
+
+    function renderStarredTab() {
+      const panel = document.getElementById("tabStarredPanel");
+      const badge = document.getElementById("starCountBadge");
+      badge.textContent = String(state.starredKeys.size);
+
+      if (state.starredKeys.size === 0) {
+        panel.innerHTML = `<div class="empty-state">还没有收藏生词或词组。<br>点击解析卡片右上角的 ☆ 即可收藏。</div>`;
+        return;
+      }
+
+      const list = document.createElement("div");
+      list.className = "list-stack";
+
+      Array.from(state.starredKeys).forEach((k) => {
+        const item = document.createElement("div");
+        item.className = "list-item";
+
+        if (k.startsWith("phrase:")) {
+          const pid = k.replace("phrase:", "");
+          const ph = PHRASES.find((p) => p.id === pid);
+          if (!ph) return;
+          item.innerHTML = `
+            <div class="list-item-top">
+              <span class="list-item-title">${ph.text}</span>
+              <span class="rp-tag" style="margin:0;">词组</span>
+            </div>
+            <div class="list-item-zh">${ph.zh}</div>
+          `;
+          item.addEventListener("click", () => {
+            switchTab("detail");
+            selectPhrase(pid, true);
+          });
+        } else {
+          const entry = WORD_DICT[k];
+          if (!entry) return;
+          const firstTok = tokens.find((t) => t.key === k);
+          item.innerHTML = `
+            <div class="list-item-top">
+              <span class="list-item-title">${firstTok ? firstTok.raw : k} <span style="font-weight:400; color:#64748b; font-size:0.8rem;">${entry.pos}</span></span>
+              <span style="font-size:0.78rem; color:var(--primary);">${entry.ipa}</span>
+            </div>
+            <div class="list-item-zh">${entry.zh}</div>
+          `;
+          item.addEventListener("click", () => {
+            if (firstTok) {
+              switchTab("detail");
+              handleTokenClick(firstTok.id, true);
+            }
+          });
+        }
+        list.appendChild(item);
+      });
+
+      panel.innerHTML = "";
+      panel.appendChild(list);
+    }
+
+    function renderProgress() {
+      const count = state.visitedKeys.size;
+      const total = uniqueWordKeys.length;
+      document.getElementById("progressText").textContent = `已查词 ${count} / ${total}`;
+      const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+      document.getElementById("progressBarFill").style.width = pct + "%";
+    }
+
+    function closePopover() {
+      state.popoverOpen = false;
+      const pop = document.getElementById("wordPopover");
+      if (pop) pop.classList.remove("visible");
+    }
+
+    function positionPopover(anchorEl) {
+      const pop = document.getElementById("wordPopover");
+      if (!pop || !anchorEl) return;
+
+      const rect = anchorEl.getBoundingClientRect();
+      const popRect = pop.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const margin = 10;
+
+      let placeTop = false;
+      let top = rect.bottom + 10;
+      if (top + popRect.height > vh - margin && rect.top - popRect.height - 10 >= margin) {
+        top = rect.top - popRect.height - 10;
+        placeTop = true;
+      } else if (top + popRect.height > vh - margin) {
+        top = Math.max(margin, vh - popRect.height - margin);
+      }
+
+      const anchorCenterX = rect.left + rect.width / 2;
+      let left = anchorCenterX - popRect.width / 2;
+      left = Math.max(margin, Math.min(left, vw - popRect.width - margin));
+
+      const arrowLeft = Math.max(18, Math.min(anchorCenterX - left, popRect.width - 18));
+
+      pop.style.left = Math.round(left) + "px";
+      pop.style.top = Math.round(top) + "px";
+      pop.style.setProperty("--arrow-left", Math.round(arrowLeft) + "px");
+      pop.classList.toggle("place-top", placeTop);
+      pop.classList.toggle("place-bottom", !placeTop);
+    }
+
+    function renderPopover() {
+      const pop = document.getElementById("wordPopover");
+      if (!pop) return;
+      if (!state.popoverOpen || state.popoverAnchorTokenId === null) {
+        pop.classList.remove("visible");
+        return;
+      }
+
+      const anchorEl = document.querySelector(`.word-token[data-token-id="${state.popoverAnchorTokenId}"]`);
+      if (!anchorEl) {
+        pop.classList.remove("visible");
+        return;
+      }
+
+      if (state.selectedPhraseId && state.selectedTokenId === null) {
+        const ph = PHRASES.find((p) => p.id === state.selectedPhraseId);
+        if (!ph) {
+          pop.classList.remove("visible");
+          return;
+        }
+        const isStarred = state.starredKeys.has("phrase:" + ph.id);
+        pop.innerHTML = `
+          <div class="pop-head">
+            <div>
+              <span class="rp-tag" style="margin-bottom:3px;">重点词组</span>
+              <div class="pop-title">${ph.text}</div>
+            </div>
+            <div class="pop-actions">
+              <button class="pop-icon-btn" id="popSpeakBtn" title="朗读" type="button">🔊</button>
+              <button class="pop-icon-btn ${isStarred ? "starred" : ""}" id="popStarBtn" title="收藏" type="button">${isStarred ? "★" : "☆"}</button>
+              <button class="pop-icon-btn" id="popCloseBtn" title="关闭" type="button">×</button>
+            </div>
+          </div>
+          <div class="pop-meaning">${ph.zh}</div>
+          <div class="pop-extra">${ph.note}</div>
+        `;
+        document.getElementById("popSpeakBtn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          speakText(ph.text);
+        });
+        document.getElementById("popStarBtn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleStar("phrase:" + ph.id, ph.text);
+        });
+        document.getElementById("popCloseBtn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          closePopover();
+        });
+      } else {
+        const token = tokens[state.selectedTokenId];
+        if (!token) {
+          pop.classList.remove("visible");
+          return;
+        }
+        const entry = WORD_DICT[token.key] || { ipa: "", pos: "word", zh: "（暂无释义）", extra: "" };
+        const isStarred = state.starredKeys.has(token.key);
+
+        let phraseHtml = "";
+        if (token.phraseIds.length > 0 && state.mode !== "word") {
+          const ph = PHRASES.find((p) => p.id === token.phraseIds[0]);
+          if (ph) {
+            phraseHtml = `
+              <div class="pop-phrase" id="popPhraseSwitch" data-phrase-id="${ph.id}">
+                <div class="pop-phrase-title">词组：${ph.text}</div>
+                <div class="pop-phrase-zh">${ph.zh}</div>
+              </div>
+            `;
+          }
+        }
+
+        pop.innerHTML = `
+          <div class="pop-head">
+            <div>
+              <div class="pop-title">${token.raw}</div>
+              ${entry.lemma ? `<div class="pop-sub">原型：${entry.lemma}</div>` : ""}
+            </div>
+            <div class="pop-actions">
+              <button class="pop-icon-btn" id="popSpeakBtn" title="朗读" type="button">🔊</button>
+              <button class="pop-icon-btn ${isStarred ? "starred" : ""}" id="popStarBtn" title="收藏" type="button">${isStarred ? "★" : "☆"}</button>
+              <button class="pop-icon-btn" id="popCloseBtn" title="关闭" type="button">×</button>
+            </div>
+          </div>
+          <div class="pop-meta">
+            ${entry.ipa ? `<span class="ipa" style="font-size:0.78rem; padding:1px 7px;">${entry.ipa}</span>` : ""}
+            <span class="pos-tag" style="font-size:0.72rem; padding:1px 6px;">${entry.pos}</span>
+          </div>
+          <div class="pop-meaning">${entry.zh}</div>
+          ${entry.extra ? `<div class="pop-extra">${entry.extra}</div>` : ""}
+          ${phraseHtml}
+        `;
+
+        document.getElementById("popSpeakBtn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          speakText(token.raw);
+        });
+        document.getElementById("popStarBtn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleStar(token.key, token.raw);
+        });
+        document.getElementById("popCloseBtn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          closePopover();
+        });
+        const phSwitch = document.getElementById("popPhraseSwitch");
+        if (phSwitch) {
+          phSwitch.addEventListener("click", (e) => {
+            e.stopPropagation();
+            selectPhrase(phSwitch.dataset.phraseId, false);
+          });
+        }
+      }
+
+      pop.classList.add("visible");
+      requestAnimationFrame(() => positionPopover(anchorEl));
+    }
+
+    function updateAll() {
+      renderPassage();
+      renderPhraseChips();
+      renderDetailPanel();
+      renderStarredTab();
+      renderProgress();
+      renderPopover();
+    }
+
+    // =========================================================
+    // 8. Interaction Handlers
+    // =========================================================
+    function handleTokenClick(tokenId, forceWord = false) {
+      const t = tokens[tokenId];
+      if (!t) return;
+
+      state.visitedKeys.add(t.key);
+      state.popoverOpen = true;
+      state.popoverAnchorTokenId = tokenId;
+      switchTab("detail");
+
+      if (state.mode === "phrase" && !forceWord && t.phraseIds.length > 0) {
+        state.selectedTokenId = null;
+        state.selectedPhraseId = t.phraseIds[0];
+      } else {
+        state.selectedTokenId = tokenId;
+        state.selectedPhraseId = t.phraseIds.length > 0 && state.mode !== "word" ? t.phraseIds[0] : null;
+      }
+
+      updateAll();
+
+      if (forceWord) {
+        const el = document.querySelector(`.word-token[data-token-id="${tokenId}"]`);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          setTimeout(renderPopover, 320);
+        }
+      }
+    }
+
+    function selectPhrase(phraseId, scrollToText = false) {
+      state.selectedPhraseId = phraseId;
+      state.selectedTokenId = null;
+      switchTab("detail");
+
+      const spans = phraseSpans[phraseId] || [];
+      if (spans.length > 0 && spans[0].length > 0) {
+        state.popoverOpen = true;
+        state.popoverAnchorTokenId = spans[0][Math.floor(spans[0].length / 2)];
+        spans[0].forEach((tid) => {
+          if (tokens[tid]) state.visitedKeys.add(tokens[tid].key);
+        });
+      }
+
+      updateAll();
+
+      if (scrollToText && spans.length > 0 && spans[0].length > 0) {
+        const firstTid = spans[0][0];
+        const el = document.querySelector(`.word-token[data-token-id="${firstTid}"]`);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          setTimeout(renderPopover, 320);
+        }
+      }
+    }
+
+    function toggleStar(key, label) {
+      if (state.starredKeys.has(key)) {
+        state.starredKeys.delete(key);
+        showToast(`已从生词本移除「${label}」`);
+      } else {
+        state.starredKeys.add(key);
+        showToast(`已收藏「${label}」到生词本`);
+      }
+      saveStars();
+      updateAll();
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tabName);
+      });
+      document.getElementById("tabDetailPanel").style.display = tabName === "detail" ? "block" : "none";
+      document.getElementById("tabPhrasesPanel").style.display = tabName === "phrases" ? "block" : "none";
+      document.getElementById("tabStarredPanel").style.display = tabName === "starred" ? "block" : "none";
+    }
+
+    const modeHints = {
+      both: "💡 点击任意单词查词义；带虚线下划线的词属于重点词组",
+      word: "💡 逐词模式：点击任意单个单词查看音标、词性与释义",
+      phrase: "💡 词组模式：点击高亮词组查看整组意思与用法解析"
+    };
+
+    document.querySelectorAll(".seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.mode = btn.dataset.mode;
+        document.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        document.getElementById("modeHint").textContent = modeHints[state.mode];
+        if (state.mode === "word") {
+          state.selectedPhraseId = null;
+          if (state.selectedTokenId === null) state.selectedTokenId = 5;
+        }
+        updateAll();
+      });
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    const toggleTransBtn = document.getElementById("toggleTransBtn");
+    toggleTransBtn.addEventListener("click", () => {
+      state.showTranslation = !state.showTranslation;
+      toggleTransBtn.classList.toggle("active", state.showTranslation);
+      toggleTransBtn.textContent = state.showTranslation ? "译文：开" : "译文：关";
+      renderPassage();
+    });
+
+    const readAllBtn = document.getElementById("readAllBtn");
+    readAllBtn.addEventListener("click", () => {
+      if (state.isReadingAll) {
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        state.isReadingAll = false;
+        readAllBtn.classList.remove("active");
+        readAllBtn.textContent = "🔊 朗读全文";
+      } else {
+        const cleanText = PARAGRAPHS.map((p) => p.text.replace(/\([^)]+\)/g, "")).join(" ");
+        state.isReadingAll = true;
+        readAllBtn.classList.add("active");
+        readAllBtn.textContent = "⏹ 停止朗读";
+        speakText(cleanText, () => {
+          state.isReadingAll = false;
+          readAllBtn.classList.remove("active");
+          readAllBtn.textContent = "🔊 朗读全文";
+        });
+      }
+    });
+
+    document.querySelectorAll(".font-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.documentElement.style.setProperty("--passage-size", btn.dataset.size);
+        document.querySelectorAll(".font-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    document.getElementById("resetProgressBtn").addEventListener("click", () => {
+      state.visitedKeys.clear();
+      renderProgress();
+      showToast("查词进度已重置");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!state.popoverOpen) return;
+      if (e.target.closest("#wordPopover") || e.target.closest(".word-token") || e.target.closest(".phrase-chip") || e.target.closest(".list-item") || e.target.closest(".related-phrase-card")) {
+        return;
+      }
+      closePopover();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && state.popoverOpen) {
+        closePopover();
+      }
+    });
+
+    window.addEventListener("scroll", () => {
+      if (state.popoverOpen && state.popoverAnchorTokenId !== null) {
+        const anchorEl = document.querySelector(`.word-token[data-token-id="${state.popoverAnchorTokenId}"]`);
+        if (anchorEl) positionPopover(anchorEl);
+      }
+    }, { passive: true });
+
+    window.addEventListener("resize", () => {
+      if (state.popoverOpen && state.popoverAnchorTokenId !== null) {
+        const anchorEl = document.querySelector(`.word-token[data-token-id="${state.popoverAnchorTokenId}"]`);
+        if (anchorEl) positionPopover(anchorEl);
+      }
+    });
+
+    // =========================================================
+    // 9. Initial Render
+    // =========================================================
+    state.selectedTokenId = 5;
+    state.popoverOpen = true;
+    state.popoverAnchorTokenId = 5;
+    state.selectedPhraseId = "p1";
+    state.visitedKeys.add(tokens[5].key);
+    renderAllPhrasesTab();
+    updateAll();
+  </script>
+</body>
+</html>
